@@ -1,0 +1,459 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>e-benTAU System Architecture</title>
+<style>
+  @page { size: 420mm 297mm; margin: 0; }
+  * { box-sizing: border-box; }
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #cbd5e1;
+    --soft: #f8fafc;
+    --green: #15803d;
+    --green-soft: #f0fdf4;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --violet: #6d28d9;
+    --violet-soft: #f5f3ff;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --card-line: #e2e8f0;
+  }
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  body {
+    width: 1587px;
+    height: 1123px;
+    overflow: hidden;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  #canvas { position: relative; width: 1587px; height: 1123px; padding: 0 24px; }
+
+  header { height: 84px; display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 9px; border-bottom: 2px solid #0f172a; }
+  .eyebrow { font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--green); font-weight: 700; margin-bottom: 3px; }
+  h1 { margin: 0; font-size: 25px; line-height: 1; letter-spacing: -0.5px; font-weight: 700; }
+  .subtitle { margin: 5px 0 0; font-size: 10.5px; color: var(--muted); }
+  .header-right { text-align: right; font-size: 9px; line-height: 1.5; color: var(--muted); padding-bottom: 2px; }
+  .header-right b { color: var(--ink); font-weight: 600; }
+
+  .tier { position: absolute; border: 1px solid var(--line); border-radius: 9px; background: #ffffff; }
+  .tier-head { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-bottom: 1px solid var(--card-line); }
+  .tier-num { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; color: #fff; font-size: 9px; font-weight: 700; flex: 0 0 auto; }
+  .tier-title { font-size: 11px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+  .tier-tech { margin-left: auto; font-size: 8.5px; color: var(--muted); white-space: nowrap; }
+  .tier-body { padding: 8px 10px; }
+
+  #presentation { left: 24px; top: 96px; width: 1539px; height: 160px; background: linear-gradient(180deg, #fbfefc 0%, #ffffff 100%); border-color: #bbf7d0; }
+  #presentation .tier-head { border-bottom-color: #dcfce7; }
+  #presentation .tier-num { background: var(--green); }
+  #presentation .tier-title { color: var(--green); }
+
+  #application { left: 24px; top: 292px; width: 1120px; height: 470px; background: linear-gradient(180deg, #fbfdff 0%, #ffffff 100%); border-color: #bfdbfe; }
+  #application .tier-head { border-bottom-color: #dbeafe; }
+  #application .tier-num { background: var(--blue); }
+  #application .tier-title { color: var(--blue); }
+
+  #data { left: 24px; top: 788px; width: 1120px; height: 287px; background: linear-gradient(180deg, #fcfbff 0%, #ffffff 100%); border-color: #ddd6fe; }
+  #data .tier-head { border-bottom-color: #ede9fe; }
+  #data .tier-num { background: var(--violet); }
+  #data .tier-title { color: var(--violet); }
+
+  #external { left: 1184px; top: 292px; width: 379px; height: 783px; background: linear-gradient(180deg, #fffdf8 0%, #ffffff 100%); border-color: #fde68a; }
+  #external .tier-head { border-bottom-color: #fef3c7; }
+  #external .tier-num { background: var(--amber); }
+  #external .tier-title { color: var(--amber); }
+
+  .card { background: #fff; border: 1px solid var(--card-line); border-radius: 7px; padding: 8px 9px 8px 11px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--line); }
+  .card h3 { margin: 0 0 4px; font-size: 11.5px; line-height: 1.15; font-weight: 700; }
+  .card p { margin: 0; font-size: 9.8px; line-height: 1.38; color: #334155; }
+  .card .chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: auto; padding-top: 5px; }
+  .chip { display: inline-block; padding: 1px 5px; border-radius: 10px; font-size: 8px; line-height: 1.5; background: #f1f5f9; color: #475569; white-space: nowrap; }
+
+  .p-green::before { background: var(--green); }
+  .p-green h3 { color: var(--green); }
+  .p-blue::before { background: var(--blue); }
+  .p-blue h3 { color: var(--blue); }
+  .p-violet::before { background: var(--violet); }
+  .p-violet h3 { color: var(--violet); }
+  .p-amber::before { background: var(--amber); }
+  .p-amber h3 { color: var(--amber); }
+
+  .pres-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; height: 100px; }
+  .pres-grid .card { height: 100px; }
+
+  .middleware { margin-top: 7px; display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px; border: 1px dashed #93c5fd; border-radius: 6px; background: var(--blue-soft); }
+  .middleware .label { font-size: 8px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--blue); white-space: nowrap; }
+  .middleware .text { font-size: 8.8px; color: #1e3a8a; line-height: 1.3; }
+
+  .app-grid { margin-top: 7px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 150px 150px; gap: 9px; }
+  .app-grid .card { height: 150px; }
+  .app-grid .card h3 { font-size: 12px; }
+  .app-grid .card p { font-size: 10.2px; line-height: 1.36; }
+
+  .pipeline { margin-top: 7px; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 11px; border: 1px solid #bfdbfe; border-radius: 6px; background: #f8fbff; }
+  .pipeline .label { font-size: 8px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--blue); writing-mode: vertical-rl; transform: rotate(180deg); line-height: 1; }
+  .pipeline .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 8.6px; color: #1e3a8a; line-height: 1.35; }
+  .step { background: #fff; border: 1px solid #dbeafe; border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+  .arrow { color: #60a5fa; font-size: 10px; }
+
+  .data-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 118px 106px; gap: 9px; height: 233px; }
+  .data-grid .card { height: 106px; }
+  .data-grid .db-card { grid-column: 1 / -1; height: 118px; }
+  .db-meta { font-size: 8.6px; font-weight: 600; color: var(--violet); margin: -1px 0 5px; letter-spacing: 0.2px; }
+  .db-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin-top: 0; }
+  .db-group b { display: block; font-size: 8.2px; color: #5b21b6; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1px; }
+  .db-group span { font-size: 8.6px; line-height: 1.38; color: #334155; }
+  .db-note { margin-top: auto; padding-top: 4px; border-top: 1px dashed #ddd6fe; font-size: 8.3px; color: #6d28d9; }
+
+  .ext-grid { display: flex; flex-direction: column; gap: 9px; height: 739px; }
+  .ext-grid .card { height: 140.6px; }
+  .ext-grid .card h3 { font-size: 11.5px; }
+  .ext-grid .card p { font-size: 9.4px; }
+
+  #connectors { position: absolute; inset: 0; width: 1587px; height: 1123px; pointer-events: none; z-index: 20; }
+  #connectors path { fill: none; stroke: #475569; stroke-width: 1.4; }
+  #connectors path.dashed { stroke-dasharray: 5 4; }
+  #connectors .arrowhead { fill: #475569; }
+
+  .badge { position: absolute; z-index: 21; width: 17px; height: 17px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 8.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 0 0 1px #94a3b8; }
+
+  .legend { position: absolute; left: 24px; right: 24px; bottom: 5px; height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 5px; }
+  .legend-items { display: flex; flex-wrap: wrap; gap: 4px 13px; font-size: 8.1px; color: #475569; }
+  .legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .legend-badge { width: 13px; height: 13px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 7px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .legend-key { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: #475569; }
+  .key-line { display: inline-block; width: 22px; height: 0; border-top: 1.5px solid #475569; }
+  .key-line.dashed { border-top-style: dashed; }
+
+  .figure-note { position: absolute; right: 24px; bottom: 47px; font-size: 7.8px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <header>
+    <div>
+      <div class="eyebrow">e-benTAU &middot; Chapter 3 &middot; System Design</div>
+      <h1>e-benTAU System Architecture</h1>
+      <p class="subtitle">Layered view of the implemented marketplace, payment, community, and assistant modules</p>
+    </div>
+    <div class="header-right">
+      <b>Next.js 14.2 &middot; PostgreSQL 16 &middot; Prisma 5.22</b><br />
+      Server-first modular monolith &middot; single authoritative database<br />
+      Server-side secrets &middot; signed webhooks &middot; session-scoped access
+    </div>
+  </header>
+
+  <section id="presentation" class="tier">
+    <div class="tier-head">
+      <span class="tier-num">1</span>
+      <span class="tier-title">Presentation Tier</span>
+      <span class="tier-tech">Web browser &middot; React 18.3 &middot; Next.js App Router &middot; Tailwind CSS 3.4</span>
+    </div>
+    <div class="tier-body">
+      <div class="pres-grid">
+        <div class="card p-green" id="student-portal">
+          <h3>Student &amp; Employee Portal</h3>
+          <p>Marketplace, needs board, tutoring, events, messages, orders and wallet, safe meetup map, and the AI assistant.</p>
+          <div class="chips"><span class="chip">Marketplace</span><span class="chip">Needs</span><span class="chip">Tutoring</span><span class="chip">Events</span><span class="chip">Messages</span><span class="chip">Wallet</span></div>
+        </div>
+        <div class="card p-green" id="admin-console">
+          <h3>Administrator &amp; Moderator Console</h3>
+          <p>Account verification, content review, reports and sanctions, trust synchronization, audit logs, and CSV export.</p>
+          <div class="chips"><span class="chip">Verification</span><span class="chip">Review</span><span class="chip">Reports</span><span class="chip">Trust sync</span><span class="chip">Audit</span></div>
+        </div>
+        <div class="card p-green" id="client-runtime">
+          <h3>Client Runtime</h3>
+          <p>Server Components render initial pages; Client Components handle forms, cart, chat, and the live message stream.</p>
+          <div class="chips"><span class="chip">fetch / FormData</span><span class="chip">EventSource (SSE)</span><span class="chip">Responsive UI</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="application" class="tier">
+    <div class="tier-head">
+      <span class="tier-num">2</span>
+      <span class="tier-title">Application Tier</span>
+      <span class="tier-tech">Next.js 14.2 route handlers &amp; server components &middot; Node.js &middot; TypeScript 5.7</span>
+    </div>
+    <div class="tier-body">
+      <div class="middleware" id="middleware">
+        <span class="label">Edge middleware</span>
+        <span class="text">Public-path allowlist &nbsp;&middot;&nbsp; session gate &nbsp;&middot;&nbsp; VERIFIED-status gate &nbsp;&middot;&nbsp; admin-role gate</span>
+      </div>
+
+      <div class="app-grid" id="app-grid">
+        <div class="card p-blue" id="identity">
+          <h3>Identity &amp; Access</h3>
+          <p>NextAuth v5 with the Prisma adapter, bcrypt password hashing, 30-day JWT sessions, email verification, and administrator approval of school IDs.</p>
+          <div class="chips"><span class="chip">Credentials</span><span class="chip">JWT</span><span class="chip">bcrypt</span><span class="chip">Verification</span></div>
+        </div>
+        <div class="card p-blue" id="marketplace">
+          <h3>Marketplace &amp; Orders</h3>
+          <p>Listings and media, cart, single-seller checkout, stock reservation, 6-digit meetup code, order states, and buyer reviews.</p>
+          <div class="chips"><span class="chip">Listings</span><span class="chip">Cart</span><span class="chip">Orders</span><span class="chip">Reviews</span></div>
+        </div>
+        <div class="card p-blue" id="payments">
+          <h3>Payments &amp; Escrow</h3>
+          <p>PayMongo checkout sessions, HMAC-SHA256 webhook verification, event-ID idempotency, wallet and ledger entries, and trust-gated online payment.</p>
+          <div class="chips"><span class="chip">PayMongo</span><span class="chip">Webhook</span><span class="chip">Escrow</span><span class="chip">Ledger</span></div>
+        </div>
+        <div class="card p-blue" id="community">
+          <h3>Community &amp; Campus</h3>
+          <p>Needs board, tutoring applications and bookings, events and RSVP, student businesses, promotions, and safe meetup spots.</p>
+          <div class="chips"><span class="chip">Needs</span><span class="chip">Tutoring</span><span class="chip">Events</span><span class="chip">Businesses</span></div>
+        </div>
+        <div class="card p-blue" id="messaging">
+          <h3>Messaging &amp; Notifications</h3>
+          <p>Direct conversations, per-user SSE channels, in-app notifications, unread counts, and email triggers for account events.</p>
+          <div class="chips"><span class="chip">Conversations</span><span class="chip">SSE</span><span class="chip">Notifications</span></div>
+        </div>
+        <div class="card p-blue" id="moderation">
+          <h3>Moderation &amp; Admin</h3>
+          <p>Reports and sanctions, listing/tutor/promotion review, user status changes, audit logs, and CSV export for administrators.</p>
+          <div class="chips"><span class="chip">Reports</span><span class="chip">Review</span><span class="chip">Sanctions</span><span class="chip">Audit</span></div>
+        </div>
+        <div class="card p-blue" id="assistant">
+          <h3>AI Assistant</h3>
+          <p>Bounded four-round tool loop, ten read-only tools, policy grounding, and a provider adapter with a local rule-based fallback.</p>
+          <div class="chips"><span class="chip">Read-only tools</span><span class="chip">Session-scoped</span><span class="chip">Fallback</span></div>
+        </div>
+        <div class="card p-blue" id="crosscutting">
+          <h3>Cross-cutting Services</h3>
+          <p>Zod validation, role/status/ownership checks, file-signature validation, storage abstraction, trust-score engine, and audit/notification services.</p>
+          <div class="chips"><span class="chip">Zod</span><span class="chip">RBAC</span><span class="chip">File checks</span><span class="chip">Trust engine</span></div>
+        </div>
+      </div>
+
+      <div class="pipeline" id="pipeline">
+        <span class="label">Request lifecycle</span>
+        <div class="steps">
+          <span class="step">session</span><span class="arrow">&rarr;</span>
+          <span class="step">Zod validation</span><span class="arrow">&rarr;</span>
+          <span class="step">role / status / ownership</span><span class="arrow">&rarr;</span>
+          <span class="step">business rule</span><span class="arrow">&rarr;</span>
+          <span class="step">Prisma transaction</span><span class="arrow">&rarr;</span>
+          <span class="step">audit / notification</span><span class="arrow">&rarr;</span>
+          <span class="step">JSON or SSE response</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="data" class="tier">
+    <div class="tier-head">
+      <span class="tier-num">3</span>
+      <span class="tier-title">Data Tier</span>
+      <span class="tier-tech">PostgreSQL 16 &middot; Prisma ORM 5.22 &middot; file storage &middot; in-memory SSE registry</span>
+    </div>
+    <div class="tier-body">
+      <div class="data-grid">
+        <div class="card p-violet db-card" id="postgres">
+          <h3>PostgreSQL 16</h3>
+          <div class="db-meta">41 models &middot; 19 enumerations</div>
+          <div class="db-groups">
+            <div class="db-group"><b>Identity &amp; access</b><span>User, SellerProfile, Wallet, TutorProfile, Session</span></div>
+            <div class="db-group"><b>Marketplace &amp; payments</b><span>Listing, Category, Order, OrderItem, Payment, Review, LedgerEntry</span></div>
+            <div class="db-group"><b>Community</b><span>NeedThread, NeedComment, TutoringSession, Event, Conversation, Message</span></div>
+            <div class="db-group"><b>Governance</b><span>Report, Sanction, AuditLog, Notification, AssistantChat, Setting</span></div>
+          </div>
+          <div class="chips"><span class="chip">Foreign keys</span><span class="chip">Indexed queries</span><span class="chip">ACID transactions</span><span class="chip">Single source of truth</span></div>
+        </div>
+        <div class="card p-violet" id="prisma">
+          <h3>Prisma ORM 5.22</h3>
+          <p>Typed client, schema migrations, and interactive transactions for stock reservation and wallet updates.</p>
+          <div class="chips"><span class="chip">Typed client</span><span class="chip">Migrations</span><span class="chip">Transactions</span></div>
+        </div>
+        <div class="card p-violet" id="realtime">
+          <h3>Realtime Registry</h3>
+          <p>Process-local SSE connection map with per-user channels for messages and notifications.</p>
+          <div class="chips"><span class="chip">SSE</span><span class="chip">Per-user</span><span class="chip">Polling fallback</span></div>
+        </div>
+        <div class="card p-violet" id="storage">
+          <h3>File Storage Abstraction</h3>
+          <p>Local disk in development and Vercel Blob in production; magic-byte checks before storage; private ID photos.</p>
+          <div class="chips"><span class="chip">Local disk</span><span class="chip">Vercel Blob</span><span class="chip">Private access</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="external" class="tier">
+    <div class="tier-head">
+      <span class="tier-num">4</span>
+      <span class="tier-title">External Services</span>
+    </div>
+    <div class="tier-body">
+      <div class="ext-grid">
+        <div class="card p-amber" id="paymongo">
+          <h3>PayMongo</h3>
+          <p>Checkout Sessions for GCash, Maya, GrabPay, card, and QR Ph. Signed webhooks use HMAC-SHA256 with a five-minute tolerance.</p>
+          <div class="chips"><span class="chip">Checkout API</span><span class="chip">Webhooks</span><span class="chip">Test / live keys</span></div>
+        </div>
+        <div class="card p-amber" id="smtp">
+          <h3>SMTP &middot; Nodemailer</h3>
+          <p>Gmail app password for verification, approval, password reset, and notification email. Sending is skipped gracefully when SMTP is not configured.</p>
+          <div class="chips"><span class="chip">TLS</span><span class="chip">Transactional email</span></div>
+        </div>
+        <div class="card p-amber" id="groq">
+          <h3>Groq Chat Completions</h3>
+          <p>OpenAI-compatible endpoint using <b>openai/gpt-oss-20b</b> with tool calling. The provider is optional; a local responder takes over when it is unavailable.</p>
+          <div class="chips"><span class="chip">Tool calling</span><span class="chip">Optional provider</span></div>
+        </div>
+        <div class="card p-amber" id="cron">
+          <h3>Vercel Cron</h3>
+          <p>Daily 18:00 full trust-score refresh through <b>/api/cron/trust</b>, protected by a bearer CRON_SECRET or an administrator session.</p>
+          <div class="chips"><span class="chip">Scheduled</span><span class="chip">Trust sync</span></div>
+        </div>
+        <div class="card p-amber" id="blob">
+          <h3>Vercel Blob</h3>
+          <p>Production object storage for listing media, chat attachments, study materials, and private school ID photos. The token is read from the environment.</p>
+          <div class="chips"><span class="chip">Object storage</span><span class="chip">Private access</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="connectors"></div>
+
+  <div class="legend">
+    <div class="legend-items">
+      <span class="legend-item"><span class="legend-badge">1</span> HTTPS + session cookie</span>
+      <span class="legend-item"><span class="legend-badge">2</span> Prisma Client / SQL</span>
+      <span class="legend-item"><span class="legend-badge">3</span> Checkout API</span>
+      <span class="legend-item"><span class="legend-badge">4</span> Signed webhook</span>
+      <span class="legend-item"><span class="legend-badge">5</span> SMTP / TLS</span>
+      <span class="legend-item"><span class="legend-badge">6</span> Chat Completions</span>
+      <span class="legend-item"><span class="legend-badge">7</span> Cron trigger</span>
+      <span class="legend-item"><span class="legend-badge">8</span> Blob API</span>
+    </div>
+    <div class="legend-key"><span class="key-line"></span> synchronous <span class="key-line dashed"></span> asynchronous</div>
+  </div>
+</div>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('id', 'connector-svg');
+  svg.setAttribute('width', '1587');
+  svg.setAttribute('height', '1123');
+  svg.style.position = 'absolute';
+  svg.style.inset = '0';
+  svg.style.pointerEvents = 'none';
+  document.getElementById('connectors').appendChild(svg);
+
+  const defs = document.createElementNS(NS, 'defs');
+  defs.innerHTML = `
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"></path>
+    </marker>
+    <marker id="arrow-white" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffffff"></path>
+    </marker>`;
+  svg.appendChild(defs);
+
+  function rect(id) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height };
+  }
+
+  function path(d, dashed = false) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('marker-end', 'url(#arrow)');
+    if (dashed) p.setAttribute('class', 'dashed');
+    svg.appendChild(p);
+    return p;
+  }
+
+  function badge(n, x, y) {
+    const b = document.createElement('div');
+    b.className = 'badge';
+    b.textContent = n;
+    b.style.left = (x - 8.5) + 'px';
+    b.style.top = (y - 8.5) + 'px';
+    document.getElementById('canvas').appendChild(b);
+  }
+
+  // 1. Browser tier -> edge middleware (HTTPS + session cookie)
+  {
+    const a = rect('presentation'), b = rect('middleware');
+    const x = b.cx;
+    path(`M ${x} ${a.bottom + 2} L ${x} ${b.top - 3}`);
+    badge(1, x + 11, (a.bottom + b.top) / 2);
+  }
+
+  // Internal: middleware -> module grid
+  {
+    const a = rect('middleware'), b = rect('app-grid');
+    path(`M ${a.cx} ${a.bottom + 1} L ${a.cx} ${b.top - 2}`);
+  }
+
+  // 2. Application -> data tier (Prisma / SQL)
+  {
+    const a = rect('application'), b = rect('data');
+    const x = a.left + a.w * 0.46;
+    path(`M ${x} ${a.bottom + 2} L ${x} ${b.top - 3}`);
+    badge(2, x + 11, (a.bottom + b.top) / 2);
+  }
+
+  // 3. Application -> PayMongo (checkout)
+  {
+    const a = rect('application'), b = rect('paymongo');
+    const y1 = b.cy - 7;
+    path(`M ${a.right + 1} ${y1} L ${b.left - 2} ${y1}`);
+    badge(3, (a.right + b.left) / 2, y1 - 12);
+  }
+
+  // 4. PayMongo -> application (signed webhook, async)
+  {
+    const a = rect('application'), b = rect('paymongo');
+    const y1 = b.cy + 9;
+    path(`M ${b.left - 1} ${y1} L ${a.right + 2} ${y1}`, true);
+    badge(4, (a.right + b.left) / 2, y1 + 12);
+  }
+
+  // 5. Application -> SMTP
+  {
+    const a = rect('application'), b = rect('smtp');
+    const y1 = b.cy;
+    path(`M ${a.right + 1} ${y1} L ${b.left - 2} ${y1}`);
+    badge(5, (a.right + b.left) / 2, y1 - 12);
+  }
+
+  // 6. Application -> Groq
+  {
+    const a = rect('application'), b = rect('groq');
+    const y1 = b.cy;
+    path(`M ${a.right + 1} ${y1} L ${b.left - 2} ${y1}`);
+    badge(6, (a.right + b.left) / 2, y1 - 12);
+  }
+
+  // 7. Cron -> application (scheduled trigger, async)
+  {
+    const a = rect('application'), b = rect('cron');
+    const x1 = a.right + 14, y1 = a.bottom - 14;
+    const x2 = b.left - 2, y2 = b.cy;
+    path(`M ${x2} ${y2} L ${x1} ${y2} L ${x1} ${y1} L ${a.right - 2} ${y1}`, true);
+    badge(7, x1, y2 - 13);
+  }
+
+  // 8. File storage -> Vercel Blob
+  {
+    const a = rect('storage'), b = rect('blob');
+    const y1 = b.cy;
+    path(`M ${a.right + 1} ${y1} L ${b.left - 2} ${y1}`);
+    badge(8, (a.right + b.left) / 2, y1 - 12);
+  }
+
+  window.__ready = true;
+</script>
+</body>
+</html>
+

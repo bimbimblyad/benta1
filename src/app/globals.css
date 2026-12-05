@@ -1,0 +1,413 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f5faf6;
+  --foreground: #0c1f13;
+  --card: #ffffff;
+  --card-foreground: #0c1f13;
+  --primary: #16a34a;
+  --primary-dark: #15803d;
+  --primary-deeper: #14532d;
+  --primary-foreground: #ffffff;
+  --secondary: #052e16;
+  --secondary-foreground: #ffffff;
+  --muted: #dcfce7;
+  --muted-foreground: #4b7a5e;
+  --accent: #f0fdf4;
+  --accent-foreground: #0c1f13;
+  --border: #bbf7d0;
+  --ring: #16a34a;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-outfit), sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Messages and the assistant use a full-height chat shell on phones. */
+  @media (max-width: 767px) {
+    body.messages-page,
+    body.assistant-page {
+      height: 100dvh;
+      min-height: 0;
+    }
+  }
+
+  /* Never let media blow out the layout on small screens. */
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  ::selection {
+    background-color: #bbf7d0;
+    color: #052e16;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Safe horizontal scrolling for wide content (tables, carousels). */
+  .scroll-shadow {
+    background-image: linear-gradient(to right, transparent, rgba(5, 46, 22, 0.08));
+  }
+
+  .text-gradient-green {
+    background-image: linear-gradient(120deg, #16a34a, #15803d 45%, #0d9488);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.font-mono-data {
+  font-family: var(--font-dm-mono), monospace;
+}
+
+/* Custom scrollbar matching prototype */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #86efac;
+}
+
+/* Focus styles */
+*:focus-visible {
+  @apply outline-none ring-2 ring-primary ring-offset-2;
+}
+
+/* Animations */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-in {
+  animation-fill-mode: both;
+}
+
+.fade-in-0 {
+  animation: fade-in 200ms ease-out;
+}
+
+.zoom-in-95 {
+  animation: zoom-in 200ms ease-out;
+}
+
+.slide-up {
+  animation: slide-up 400ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* On small screens, let common header rows wrap instead of overflowing. */
+@media (max-width: 639px) {
+  .flex.items-center.justify-between {
+    flex-wrap: wrap;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Dark theme
+   The app uses many fixed utility colours, so these scoped overrides map the
+   common surfaces/text to dark equivalents whenever <html class="dark">.
+   -------------------------------------------------------------------------- */
+.dark {
+  color-scheme: dark;
+  --background: #0a1410;
+  --foreground: #e8f3ec;
+  --card: #122018;
+  --card-foreground: #e8f3ec;
+  --primary: #4ade80;
+  --primary-dark: #22c55e;
+  --primary-deeper: #16a34a;
+  --primary-foreground: #052e16;
+  --secondary: #0f2418;
+  --secondary-foreground: #e8f3ec;
+  --muted: #1a2e22;
+  --muted-foreground: #9fb8a7;
+  --accent: #15291d;
+  --accent-foreground: #e8f3ec;
+  --border: #26432f;
+  --ring: #4ade80;
+}
+
+.dark body {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+.dark ::selection {
+  background-color: #1c5b37;
+  color: #f0fdf4;
+}
+
+.dark [class*="bg-white"] {
+  background-color: var(--card) !important;
+}
+.dark [class*="bg-[#f5faf6]"] {
+  background-color: var(--background) !important;
+}
+.dark [class*="bg-[#f0fdf4]"],
+.dark [class*="bg-[#f7fdf9]"],
+.dark [class*="bg-[#f9fdfa]"] {
+  background-color: #14251b !important;
+}
+.dark [class*="bg-[#dcfce7]"] {
+  background-color: #1d3b28 !important;
+}
+.dark [class*="bg-[#bbf7d0]"] {
+  background-color: #26432f !important;
+}
+.dark [class*="border-[#bbf7d0]"] {
+  border-color: #26432f !important;
+}
+.dark [class*="text-[#0c1f13]"],
+.dark [class*="text-[#052e16]"] {
+  color: var(--foreground) !important;
+}
+.dark [class*="text-[#4b7a5e]"],
+.dark [class*="text-[#7ba58c]"] {
+  color: #9fb8a7 !important;
+}
+.dark [class*="text-[#15803d]"],
+.dark [class*="text-[#16a34a]"] {
+  color: #86efac !important;
+}
+
+/* Status / category badges */
+.dark [class*="bg-amber-100"] {
+  background-color: #46340f !important;
+}
+.dark [class*="bg-amber-50"] {
+  background-color: #382a10 !important;
+}
+.dark [class*="text-amber-600"],
+.dark [class*="text-amber-700"],
+.dark [class*="text-amber-800"] {
+  color: #fcd34d !important;
+}
+.dark [class*="bg-blue-100"] {
+  background-color: #152e4a !important;
+}
+.dark [class*="text-blue-700"],
+.dark [class*="text-blue-800"] {
+  color: #93c5fd !important;
+}
+.dark [class*="bg-rose-100"] {
+  background-color: #4a1f28 !important;
+}
+.dark [class*="bg-rose-50"] {
+  background-color: #381a22 !important;
+}
+.dark [class*="text-rose-600"],
+.dark [class*="text-rose-700"],
+.dark [class*="text-rose-800"] {
+  color: #fda4af !important;
+}
+.dark [class*="bg-gray-100"] {
+  background-color: #243029 !important;
+}
+.dark [class*="text-gray-700"] {
+  color: #cbd5c1 !important;
+}
+.dark [class*="bg-emerald-100"] {
+  background-color: #14372a !important;
+}
+.dark [class*="bg-blue-50"] {
+  background-color: #152e4a !important;
+}
+.dark [class*="bg-indigo-100"] {
+  background-color: #26214d !important;
+}
+.dark [class*="text-indigo-700"],
+.dark [class*="text-indigo-800"] {
+  color: #c7d2fe !important;
+}
+.dark [class*="bg-teal-100"] {
+  background-color: #123a38 !important;
+}
+.dark [class*="text-teal-700"],
+.dark [class*="text-teal-800"] {
+  color: #99f6e4 !important;
+}
+.dark [class*="bg-orange-100"] {
+  background-color: #4a3210 !important;
+}
+.dark [class*="text-orange-700"],
+.dark [class*="text-orange-800"] {
+  color: #fdba74 !important;
+}
+.dark [class*="bg-violet-50"],
+.dark [class*="bg-purple-100"] {
+  background-color: #2d1f4a !important;
+}
+.dark [class*="bg-teal-50"] {
+  background-color: #123a38 !important;
+}
+.dark [class*="bg-[#e8f4ec]"] {
+  background-color: #26432f !important;
+}
+.dark [class*="text-violet-700"] {
+  color: #c4b5fd !important;
+}
+.dark [class*="text-teal-700"] {
+  color: #99f6e4 !important;
+}
+.dark [class*="text-emerald-700"] {
+  color: #6ee7b7 !important;
+}
+.dark [class*="text-purple-700"],
+.dark [class*="text-purple-800"] {
+  color: #c4b5fd !important;
+}
+
+/* Remaining low-contrast utilities */
+.dark [class*="text-amber-900"] {
+  color: #fde68a !important;
+}
+.dark [class*="text-[#b45309]"] {
+  color: #fbbf24 !important;
+}
+.dark [class*="bg-[#fef3c7]"],
+.dark [class*="bg-emerald-50"] {
+  background-color: #46340f !important;
+}
+.dark [class*="text-gray-600"] {
+  color: #b8c9bd !important;
+}
+.dark [class*="text-gray-500"] {
+  color: #94a89a !important;
+}
+.dark [class*="border-amber-200"] {
+  border-color: #5a4218 !important;
+}
+
+/* Form controls and native dropdowns */
+.dark input,
+.dark textarea,
+.dark select {
+  color: var(--foreground);
+}
+.dark option {
+  background-color: var(--card);
+  color: var(--foreground);
+}
+.dark ::placeholder {
+  color: #7f9a8a !important;
+  opacity: 1;
+}
+
+/* Main nav links are text + underline only in dark mode — no hover/active
+   container, lift, or shadow. */
+.dark .nav-link,
+.dark .nav-link:hover {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Trust score bars grow from zero whenever the page loads/refreshes. */
+@keyframes trust-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.trust-bar {
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trust-bar {
+    animation: trust-bar-grow 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}

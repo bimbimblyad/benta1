@@ -1,0 +1,118 @@
+digraph e_benTAU_usecase_community {
+  graph [
+    rankdir=LR,
+    splines=polyline,
+    nodesep=0.28,
+    ranksep=0.55,
+    pad=0.18,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="e-benTAU Use Case Diagram - Community, Moderation & Assistant",
+    fontsize=20,
+    compound=true
+  ];
+  node [fontname="Arial", fontsize=9, penwidth=0.9];
+  edge [fontname="Arial", fontsize=8, color="#666666", arrowsize=0.65, penwidth=0.8];
+
+  node [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11", fontsize=10, margin="0.08,0.05"];
+  MEMBER [label="Verified Member"];
+  TUTOR [label="Approved Tutor"];
+  ADMIN [label="Administrator"];
+  MODERATOR [label="Moderator"];
+  AIPROV [label="AI Provider\n(external)", fillcolor="#FFF2CC", color="#BF8F00"];
+  CRON [label="Trust Scheduler\n(cron)", fillcolor="#FFF2CC", color="#BF8F00"];
+
+  subgraph cluster_system {
+    label="e-benTAU Community & Moderation";
+    labelloc="t";
+    fontsize=16;
+    fontname="Arial";
+    color="#4B6B9A";
+    penwidth=1.6;
+    style="rounded";
+    node [shape=ellipse, style="filled", fillcolor="#EEF4FF", color="#4B6B9A", fontsize=9, margin="0.06,0.04"];
+
+    subgraph cluster_needs {
+      label="Needs Board";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_NEED [label="Post need & proposal"];
+      UC_AWARD [label="Award proposal & create order"];
+    }
+
+    subgraph cluster_tutoring {
+      label="Tutoring";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_TUTORAPPLY [label="Apply & set tutor availability"];
+      UC_BOOK [label="Book session & share materials"];
+    }
+
+    subgraph cluster_events {
+      label="Events & Promotions";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_EVENT [label="RSVP event & submit promotion"];
+    }
+
+    subgraph cluster_interaction {
+      label="Messaging & Reviews";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_MESSAGE [label="Message & block users"];
+      UC_REVIEW [label="Review order & update trust"];
+    }
+
+    subgraph cluster_moderation {
+      label="Moderation";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_REPORT [label="Report content / user"];
+      UC_SANCTION [label="Resolve report & issue sanction"];
+      UC_AUDIT [label="View audit log"];
+    }
+
+    subgraph cluster_assistant {
+      label="Assistant";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_ASSISTANT [label="Ask assistant (read-only tools)"];
+    }
+
+    subgraph cluster_admin {
+      label="Administration";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_ADMIN [label="Manage platform (users, events, settings)"];
+    }
+  }
+
+  MEMBER -> UC_NEED;
+  MEMBER -> UC_EVENT;
+  MEMBER -> UC_MESSAGE;
+  MEMBER -> UC_REVIEW;
+  MEMBER -> UC_REPORT;
+  MEMBER -> UC_ASSISTANT;
+
+  TUTOR -> UC_TUTORAPPLY;
+  TUTOR -> UC_BOOK;
+  TUTOR -> UC_MESSAGE;
+
+  ADMIN -> UC_SANCTION;
+  ADMIN -> UC_AUDIT;
+  ADMIN -> UC_ADMIN;
+
+  MODERATOR -> UC_SANCTION;
+
+  AIPROV -> UC_ASSISTANT;
+  CRON -> UC_REVIEW;
+
+  edge [style=dashed, arrowhead=vee, label="<<include>>", color="#8A5A00"];
+  UC_AWARD -> UC_NEED;
+  UC_BOOK -> UC_REVIEW;
+  UC_ASSISTANT -> UC_REVIEW;
+
+  edge [style=dashed, arrowhead=vee, label="<<extend>>", color="#8A5A00"];
+  UC_AWARD -> UC_NEED;
+}

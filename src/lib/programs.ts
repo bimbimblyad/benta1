@@ -1,0 +1,20 @@
+/** Official TAU programs used by the admin export filter. */
+export const TAU_PROGRAMS: string[] = [
+  'AB Economics',
+  'BECEd',
+  'BEEd',
+  'BSEd',
+  'BS Agribusiness',
+  'BSABE',
+  'BSA',
+  'BSAS',
+  'BSBA',
+  'BSEntrep',
+  'BSES',
+  'BSFT',
+  'BSF',
+  'BSGE',
+  'BSIT',
+  'BS Psychology',
+  'DVM',
+];

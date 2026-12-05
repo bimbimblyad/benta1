@@ -1,0 +1,55 @@
+digraph e_benTAU_activity_checkout_payment {
+  graph [
+    rankdir=TB,
+    splines=polyline,
+    nodesep=0.28,
+    ranksep=0.30,
+    pad=0.14,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="Activity Diagram - Checkout and Payment",
+    fontsize=18
+  ];
+  node [fontname="Arial", fontsize=9, penwidth=0.9];
+  edge [fontname="Arial", fontsize=8, color="#555555", arrowsize=0.65, penwidth=0.8];
+
+  node [shape=oval, style="filled", fillcolor="#E2EFDA", color="#375623", fontsize=9];
+  START [label="Start"];
+  END [label="End"];
+
+  node [shape=box, style="rounded,filled", fillcolor="#EEF4FF", color="#4B6B9A", fontsize=9, margin="0.06,0.04"];
+  A1 [label="Buyer selects cart items or Buy Now"];
+  A2 [label="Validate items, stock, seller,\nmeetup spot and restrictions"];
+  A3 [label="Reserve stock / slots"];
+  C1 [label="Cash: create order PAID_HELD\nand payment PAID"];
+  P1 [label="Check seller trust >= 4.5"];
+  P2 [label="PayMongo: create order PENDING_PAYMENT\nand payment CREATED"];
+  P3 [label="Create PayMongo checkout session"];
+  P4 [label="Buyer pays on PayMongo"];
+  P5 [label="Webhook verifies HMAC,\ntimestamp, idempotency"];
+  P6 [label="Move order to PAID_HELD;\nnotify buyer and seller"];
+  P7 [label="Cancel order and release stock"];
+  A4 [label="Generate 6-digit handover code;\nsync seller trust"];
+  R1 [label="Reject online payment;\nask buyer to choose cash"];
+
+  node [shape=diamond, style="filled", fillcolor="#FFF2CC", color="#BF8F00", fontsize=9, margin="0.05,0.03"];
+  D1 [label="Payment\nmethod?"];
+  D2 [label="Seller trust\n>= 4.5?"];
+  D3 [label="Webhook\nresult?"];
+
+  START -> A1 -> A2 -> D1;
+  D1 -> C1 [label="Cash"];
+  D1 -> P1 [label="PayMongo"];
+  P1 -> D2;
+  D2 -> P2 [label="Yes"];
+  D2 -> R1 [label="No"];
+  R1 -> D1;
+  P2 -> P3 -> P4 -> P5 -> D3;
+  D3 -> P6 [label="Paid"];
+  D3 -> P7 [label="Failed"];
+  P6 -> A3;
+  C1 -> A3;
+  A3 -> A4 -> END;
+  P7 -> END;
+}

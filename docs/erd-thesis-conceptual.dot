@@ -1,0 +1,57 @@
+digraph e_benTAU_conceptual_erd {
+  graph [
+    rankdir=TB,
+    splines=polyline,
+    nodesep=0.30,
+    ranksep=0.42,
+    pad=0.16,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="e-benTAU Conceptual Entity-Relationship Diagram",
+    fontsize=20
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#EEF4FF",
+    color="#4B6B9A",
+    fontname="Arial",
+    fontsize=10,
+    margin="0.10,0.06",
+    penwidth=1.0
+  ];
+  edge [
+    color="#555555",
+    fontname="Arial",
+    fontsize=8.5,
+    arrowsize=0.65,
+    penwidth=0.8
+  ];
+
+  USER -> BUSINESS [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="owns"];
+  USER -> LISTING [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="sells"];
+  USER -> ORDER [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="places"];
+  USER -> WALLET [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="owns"];
+  USER -> NEED_THREAD [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="posts"];
+  USER -> TUTOR_PROFILE [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="has"];
+  USER -> TUTORING_SESSION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="learns"];
+  USER -> EVENT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="organizes"];
+  USER -> MESSAGE [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="sends"];
+  USER -> REPORT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="files"];
+  USER -> SANCTION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="receives"];
+
+  BUSINESS -> LISTING [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="lists"];
+  LISTING -> ORDER_ITEM [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="ordered as"];
+  ORDER -> ORDER_ITEM [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="1..*", label="contains"];
+  ORDER -> PAYMENT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="paid by"];
+  ORDER -> LEDGER_ENTRY [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="posts"];
+  WALLET -> LEDGER_ENTRY [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="tracks"];
+  SAFE_SPOT -> ORDER [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="hosts meetup"];
+  TUTOR_PROFILE -> TUTORING_SESSION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="conducts"];
+  SAFE_SPOT -> TUTORING_SESSION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="hosts"];
+  ORDER -> CONVERSATION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="has"];
+  CONVERSATION -> MESSAGE [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="contains"];
+  REPORT -> SANCTION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="results in"];
+  SANCTION -> APPEAL [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="appealed by"];
+}

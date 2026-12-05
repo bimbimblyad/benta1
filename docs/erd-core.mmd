@@ -1,0 +1,167 @@
+erDiagram
+    %% e-benTAU core commerce ERD (high level, derived from prisma/schema.prisma)
+
+    USER ||--o| SELLER_PROFILE : "has payout profile"
+    USER ||--o{ BUSINESS : "owns"
+    USER ||--o{ LISTING : "sells"
+    USER ||--o{ FAVORITE : "adds"
+    USER ||--o{ ORDER : "buys"
+    USER ||--o{ ORDER : "sells"
+    USER ||--|| WALLET : "owns"
+    USER ||--o{ PAYOUT : "withdraws"
+    USER ||--o{ REVIEW : "writes"
+    USER ||--o{ REVIEW : "receives"
+    USER ||--o{ NOTIFICATION : "receives"
+    USER ||--o{ REPORT : "files"
+    USER ||--o{ SANCTION : "receives"
+
+    BUSINESS ||--o{ LISTING : "lists"
+    CATEGORY ||--o{ LISTING : "classifies"
+    LISTING ||--o{ LISTING_MEDIA : "has media"
+    LISTING ||--o{ FAVORITE : "favorited in"
+    LISTING ||--o{ ORDER_ITEM : "ordered as"
+
+    ORDER ||--|{ ORDER_ITEM : "contains"
+    ORDER ||--o{ PAYMENT : "paid via"
+    ORDER ||--o| DISPUTE : "may have"
+    ORDER ||--o| REVIEW : "reviewed by"
+    ORDER ||--o{ LEDGER_ENTRY : "posts"
+    ORDER ||--o| SAFE_SPOT : "meetup at"
+    PAYMENT ||--o{ REFUND : "refunded by"
+    WALLET ||--o{ LEDGER_ENTRY : "tracks"
+    REPORT ||--o{ SANCTION : "results in"
+    SANCTION ||--o| APPEAL : "appealed by"
+
+    USER {
+        string id PK "CUID"
+        string email UK "TAU email"
+        string schoolIdNumber UK
+        enum role "STUDENT EMPLOYEE ADMIN MODERATOR"
+        enum status "PENDING VERIFIED REJECTED SUSPENDED"
+        float trustScore "default 4.0"
+    }
+    SELLER_PROFILE {
+        string id PK
+        string userId FK "unique"
+        string payoutMethod "GCASH MAYA BANK"
+        string payoutAccountNumberEncrypted
+    }
+    BUSINESS {
+        string id PK
+        string ownerId FK
+        string slug UK
+        float trustScore
+    }
+    CATEGORY {
+        string id PK
+        string name UK
+        string type "MARKETPLACE SERVICE NEED"
+    }
+    LISTING {
+        string id PK
+        string sellerId FK
+        string businessId FK "nullable"
+        string categoryId FK
+        enum type "PRODUCT SERVICE"
+        int priceCentavos
+        enum status "DRAFT ACTIVE SOLD_OUT HIDDEN REMOVED"
+    }
+    LISTING_MEDIA {
+        string id PK
+        string listingId FK
+        string kind "IMAGE VIDEO"
+        string url
+    }
+    FAVORITE {
+        string id PK
+        string userId FK
+        string listingId FK
+    }
+    ORDER {
+        string id PK
+        string orderNumber UK
+        string buyerId FK
+        string sellerId FK
+        enum source "LISTING PROPOSAL TUTORING COMMISSION"
+        enum status "PENDING_PAYMENT PAID_HELD READY_FOR_MEETUP IN_PROGRESS DELIVERED COMPLETED CANCELLED"
+        int totalCentavos
+        string meetupCodeHash
+    }
+    ORDER_ITEM {
+        string id PK
+        string orderId FK
+        string listingId FK "nullable"
+        string titleSnapshot
+        int qty
+    }
+    PAYMENT {
+        string id PK
+        string orderId FK
+        string provider "PAYMONGO"
+        enum status "CREATED PAID FAILED REFUNDED"
+        int amountCentavos
+    }
+    REFUND {
+        string id PK
+        string paymentId FK
+        int amountCentavos
+    }
+    DISPUTE {
+        string id PK
+        string orderId FK "unique"
+        enum status "OPEN INVESTIGATING RESOLVED_REFUND RESOLVED_RELEASE DISMISSED"
+    }
+    WALLET {
+        string id PK
+        string userId FK "unique"
+        int balanceCentavos
+    }
+    LEDGER_ENTRY {
+        string id PK
+        string walletId FK "nullable"
+        string orderId FK "nullable"
+        string type "SALE PLATFORM_FEE REFUND PAYOUT ADJUSTMENT"
+        int amountCentavos
+    }
+    PAYOUT {
+        string id PK
+        string sellerId FK
+        int amountCentavos
+        enum status "REQUESTED PROCESSING PAID REJECTED FAILED"
+    }
+    REVIEW {
+        string id PK
+        string orderId FK "unique"
+        string reviewerId FK
+        string revieweeId FK
+        int rating
+    }
+    SAFE_SPOT {
+        string id PK
+        string name
+        float lat
+        float lng
+    }
+    NOTIFICATION {
+        string id PK
+        string userId FK
+        string type
+        boolean isRead
+    }
+    REPORT {
+        string id PK
+        string reporterId FK
+        string targetType "USER LISTING THREAD MESSAGE REVIEW"
+        enum status "OPEN REVIEWING UPHELD DISMISSED"
+    }
+    SANCTION {
+        string id PK
+        string userId FK
+        string reportId FK "nullable"
+        enum type "WARNING TRUST_PENALTY LISTING_REMOVED RESTRICTION SUSPENSION"
+    }
+    APPEAL {
+        string id PK
+        string sanctionId FK "unique"
+        string status "PENDING APPROVED REJECTED"
+    }

@@ -1,0 +1,65 @@
+digraph e_benTAU_activity_full {
+  graph [
+    rankdir=TB,
+    splines=polyline,
+    nodesep=0.22,
+    ranksep=0.22,
+    pad=0.10,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="Activity Diagram - Checkout, Payment, Meetup and Completion",
+    fontsize=16,
+    overlap=false
+  ];
+  node [fontname="Arial", fontsize=8, penwidth=0.9];
+  edge [fontname="Arial", fontsize=7, color="#555555", arrowsize=0.6, penwidth=0.7];
+
+  node [shape=oval, style="filled", fillcolor="#E2EFDA", color="#375623", fontsize=8.5];
+  START [label="Start"];
+  END [label="End"];
+
+  node [shape=box, style="rounded,filled", fillcolor="#EEF4FF", color="#4B6B9A", fontsize=8, margin="0.05,0.03"];
+  A1 [label="Buyer selects cart / Buy Now"];
+  A2 [label="Validate items, stock, seller, spot, restrictions"];
+  A3 [label="Reserve stock / slots"];
+  C1 [label="Cash: order PAID_HELD, payment PAID"];
+  P1 [label="Check seller trust >= 4.5"];
+  P2 [label="PayMongo: order PENDING_PAYMENT, payment CREATED"];
+  P3 [label="Create PayMongo checkout session"];
+  P4 [label="Buyer pays on PayMongo"];
+  P5 [label="Webhook verifies HMAC, timestamp, idempotency"];
+  P6 [label="Move order to PAID_HELD; notify parties"];
+  P7 [label="Cancel order and release stock"];
+  A4 [label="Generate 6-digit code; sync trust"];
+  M1 [label="Meet and validate handover code"];
+  M2 [label="Mark order DELIVERED"];
+  M3 [label="Buyer confirms completion"];
+  M4 [label="Release escrow; post ledger"];
+  M5 [label="Prompt review; recalc trust"];
+  R1 [label="Reject online payment; choose cash"];
+
+  node [shape=diamond, style="filled", fillcolor="#FFF2CC", color="#BF8F00", fontsize=8, margin="0.04,0.02"];
+  D1 [label="Payment\nmethod?"];
+  D2 [label="Seller trust\n>= 4.5?"];
+  D3 [label="Webhook\nresult?"];
+  D4 [label="Code\nvalid?"];
+
+  START -> A1 -> A2 -> D1;
+  D1 -> C1 [label="Cash"];
+  D1 -> P1 [label="PayMongo"];
+  P1 -> D2;
+  D2 -> P2 [label="Yes"];
+  D2 -> R1 [label="No"];
+  R1 -> D1;
+  P2 -> P3 -> P4 -> P5 -> D3;
+  D3 -> P6 [label="Paid"];
+  D3 -> P7 [label="Failed"];
+  P6 -> A3;
+  C1 -> A3;
+  A3 -> A4 -> M1 -> D4;
+  D4 -> M2 [label="Yes"];
+  D4 -> P7 [label="No"];
+  M2 -> M3 -> M4 -> M5 -> END;
+  P7 -> END;
+}

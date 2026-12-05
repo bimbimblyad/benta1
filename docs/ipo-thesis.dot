@@ -1,0 +1,38 @@
+digraph e_benTAU_ipo {
+  graph [
+    rankdir=LR,
+    splines=polyline,
+    nodesep=0.45,
+    ranksep=0.60,
+    pad=0.20,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="Input-Process-Output (IPO) Diagram of e-benTAU",
+    fontsize=20
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#EEF4FF",
+    color="#4B6B9A",
+    fontname="Arial",
+    fontsize=10,
+    margin="0.14,0.10",
+    penwidth=1.1
+  ];
+  edge [
+    color="#555555",
+    fontname="Arial",
+    fontsize=9,
+    arrowsize=0.75,
+    penwidth=1.0
+  ];
+
+  INPUT [label="INPUTS\n\n- Registration details and ID photo\n- Listing, need, tutor, event content\n- Messages and assistant questions\n- Checkout requests\n- Payment webhooks\n- Reports and appeals\n- Admin review decisions", width=2.6];
+  PROCESS [label="PROCESSING (Route Handlers)\n\n- Validate, authorize, hash, tokenize\n- Admin approve/reject accounts\n- Reserve stock and compute totals (centavos)\n- Generate order and hashed handover code\n- Verify HMAC webhook and process idempotently\n- Post ledger entries and update wallet\n- Recalculate trust scores\n- Execute read-only assistant tools", width=3.0];
+  OUTPUT [label="OUTPUTS\n\n- Persisted database records\n- Email and in-app notifications\n- Updated wallet and trust values\n- JSON responses to the client\n- User-facing pages (titles/status)\n- Audit log entries\n- Escrow release / refunds", width=2.6];
+
+  INPUT -> PROCESS [label="validated data"];
+  PROCESS -> OUTPUT [label="results"];
+}

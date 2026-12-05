@@ -1,0 +1,96 @@
+digraph e_benTAU_usecase_core {
+  graph [
+    rankdir=LR,
+    splines=polyline,
+    nodesep=0.28,
+    ranksep=0.55,
+    pad=0.18,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="e-benTAU Use Case Diagram - Core Commerce",
+    fontsize=20,
+    compound=true
+  ];
+  node [fontname="Arial", fontsize=9, penwidth=0.9];
+  edge [fontname="Arial", fontsize=8, color="#666666", arrowsize=0.65, penwidth=0.8];
+
+  node [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11", fontsize=10, margin="0.08,0.05"];
+  GUEST [label="Guest"];
+  PENDING [label="Pending User"];
+  MEMBER [label="Verified Member"];
+  SELLER [label="Seller /\nBusiness Owner"];
+  ADMIN [label="Administrator"];
+  PAYMONGO [label="PayMongo\n(external)", fillcolor="#FFF2CC", color="#BF8F00"];
+
+  subgraph cluster_system {
+    label="e-benTAU Core Commerce";
+    labelloc="t";
+    fontsize=16;
+    fontname="Arial";
+    color="#4B6B9A";
+    penwidth=1.6;
+    style="rounded";
+    node [shape=ellipse, style="filled", fillcolor="#EEF4FF", color="#4B6B9A", fontsize=9, margin="0.06,0.04"];
+
+    subgraph cluster_identity {
+      label="Identity & Access";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_REGISTER [label="Register & verify account"];
+      UC_PROFILE [label="View profile & trust score"];
+      UC_MOD_ID [label="View school ID photo"];
+    }
+
+    subgraph cluster_market {
+      label="Marketplace";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_BROWSE [label="Browse, favorite & cart items"];
+      UC_LISTING [label="Manage business & listings"];
+      UC_REVIEW_SUB [label="Review submissions (admin)"];
+    }
+
+    subgraph cluster_orders {
+      label="Orders & Payments";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_CHECKOUT [label="Checkout & place order"];
+      UC_PAY [label="Pay via PayMongo\n(seller trust >= 4.5)"];
+      UC_SETTLE [label="Meet, deliver & settle order"];
+      UC_WALLET [label="View wallet ledger"];
+      UC_PAYADMIN [label="Manage payments (admin)"];
+    }
+
+    subgraph cluster_admin {
+      label="Administration";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_ADMIN [label="Manage platform\n(users, events, settings)"];
+    }
+  }
+
+  GUEST -> UC_BROWSE;
+  PENDING -> UC_REGISTER;
+  PENDING -> UC_PROFILE;
+  MEMBER -> UC_BROWSE;
+  MEMBER -> UC_CHECKOUT;
+  MEMBER -> UC_WALLET;
+  MEMBER -> UC_PROFILE;
+  SELLER -> UC_LISTING;
+  SELLER -> UC_SETTLE;
+  SELLER -> UC_WALLET;
+  ADMIN -> UC_REVIEW_SUB;
+  ADMIN -> UC_PAYADMIN;
+  ADMIN -> UC_ADMIN;
+  MODERATOR [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11", fontsize=10, margin="0.08,0.05", label="Moderator"];
+  MODERATOR -> UC_MOD_ID;
+  PAYMONGO -> UC_PAY;
+
+  edge [style=dashed, arrowhead=vee, label="<<include>>", color="#8A5A00"];
+  UC_REGISTER -> UC_REVIEW_SUB;
+  UC_CHECKOUT -> UC_PAY;
+  UC_SETTLE -> UC_PROFILE;
+  edge [style=dashed, arrowhead=vee, label="<<extend>>", color="#8A5A00"];
+  UC_PAY -> UC_PAYADMIN;
+}

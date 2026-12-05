@@ -1,0 +1,209 @@
+erDiagram
+    %% e-benTAU community, needs, tutoring, events, messaging, and moderation ERD.
+    %% Derived from prisma/schema.prisma. Key attributes only for print readability.
+
+    USER ||--o{ NEED_THREAD : posts
+    USER ||--o{ NEED_COMMENT : writes
+    USER ||--o| TUTOR_PROFILE : has
+    USER ||--o{ TUTORING_SESSION : learns
+    USER ||--o{ MATERIAL : uploads
+    USER ||--o{ EVENT : organizes
+    USER ||--o{ EVENT_RSVP : rsvps
+    USER ||--o{ PROMOTION : creates
+    USER ||--o{ CONVERSATION_MEMBER : participates
+    USER ||--o{ MESSAGE : sends
+    USER ||--o{ REPORT : files
+    USER ||--o{ SANCTION : receives
+    USER ||--o{ APPEAL : files
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ AUDIT_LOG : performs
+
+    BUSINESS ||--o{ EVENT : organizes
+    CATEGORY ||--o{ NEED_THREAD : classifies
+    NEED_THREAD ||--o{ NEED_MEDIA : has
+    NEED_THREAD ||--o{ NEED_COMMENT : contains
+    NEED_COMMENT ||--o{ NEED_COMMENT : replies_to
+
+    TUTOR_PROFILE ||--o{ TUTOR_AVAILABILITY : sets
+    TUTOR_PROFILE ||--o{ TUTORING_SESSION : conducts
+    SAFE_SPOT ||--o{ TUTORING_SESSION : hosts
+
+    EVENT ||--o{ EVENT_RSVP : has
+    SAFE_SPOT ||--o{ EVENT : hosts
+
+    ORDER ||--o| CONVERSATION : has
+    CONVERSATION ||--|{ CONVERSATION_MEMBER : includes
+    CONVERSATION ||--o{ MESSAGE : contains
+
+    REPORT ||--o{ SANCTION : results_in
+    SANCTION ||--o| APPEAL : appealed_by
+
+    USER {
+        string id PK "CUID"
+        string email UK
+        enum role "STUDENT EMPLOYEE ADMIN MODERATOR"
+        enum status "PENDING VERIFIED REJECTED SUSPENDED BANNED"
+        float trustScore
+    }
+
+    BUSINESS {
+        string id PK
+        string ownerId FK
+        string slug UK
+    }
+
+    CATEGORY {
+        string id PK
+        string name UK
+        string type "MARKETPLACE SERVICE NEED"
+    }
+
+    NEED_THREAD {
+        string id PK
+        string authorId FK
+        string categoryId FK
+        string title
+        enum status "OPEN AWARDED CLOSED"
+    }
+
+    NEED_MEDIA {
+        string id PK
+        string threadId FK
+        string kind "IMAGE VIDEO"
+        string url
+    }
+
+    NEED_COMMENT {
+        string id PK
+        string threadId FK
+        string authorId FK
+        string parentId FK "nullable"
+        boolean isProposal
+        int priceCentavos "nullable"
+    }
+
+    TUTOR_PROFILE {
+        string id PK
+        string userId FK "unique"
+        json subjects
+        int rateCentavos
+        enum status "PENDING APPROVED REJECTED"
+    }
+
+    TUTOR_AVAILABILITY {
+        string id PK
+        string tutorId FK
+        int weekday
+        string startTime
+        string endTime
+    }
+
+    TUTORING_SESSION {
+        string id PK
+        string tutorId FK
+        string learnerId FK
+        string subject
+        enum mode "SAFE_SPOT ONLINE"
+        enum status "REQUESTED CONFIRMED COMPLETED CANCELLED"
+    }
+
+    MATERIAL {
+        string id PK
+        string ownerId FK
+        string title
+        string subject
+        string fileKey
+    }
+
+    EVENT {
+        string id PK
+        string organizerUserId FK "nullable"
+        string businessId FK "nullable"
+        string title
+        enum type "SELLING_EVENT POPUP_SHOP PRODUCT_LAUNCH CAMPUS_PROMO"
+        string status
+    }
+
+    EVENT_RSVP {
+        string id PK
+        string eventId FK
+        string userId FK
+    }
+
+    PROMOTION {
+        string id PK
+        string ownerId FK
+        enum type "PRODUCT POSTER VIDEO ANNOUNCEMENT"
+        string status "PENDING_REVIEW ACTIVE REJECTED"
+    }
+
+    SAFE_SPOT {
+        string id PK
+        string name
+        float lat
+        float lng
+        boolean active
+    }
+
+    ORDER {
+        string id PK
+        string buyerId FK
+        string sellerId FK
+        enum status "PENDING_PAYMENT PAID_HELD READY_FOR_MEETUP IN_PROGRESS DELIVERED COMPLETED CANCELLED"
+    }
+
+    CONVERSATION {
+        string id PK
+        string type "DIRECT ORDER"
+        string orderId FK "nullable unique"
+    }
+
+    CONVERSATION_MEMBER {
+        string id PK
+        string conversationId FK
+        string userId FK
+        datetime lastReadAt
+    }
+
+    MESSAGE {
+        string id PK
+        string conversationId FK
+        string senderId FK
+        string type "TEXT IMAGE OFFER_CARD ORDER_CARD SYSTEM"
+        string body
+        string mediaKey "nullable"
+    }
+
+    REPORT {
+        string id PK
+        string reporterId FK
+        string targetType "USER LISTING BUSINESS THREAD COMMENT MESSAGE TUTOR EVENT REVIEW"
+        enum status "OPEN REVIEWING UPHELD DISMISSED"
+    }
+
+    SANCTION {
+        string id PK
+        string userId FK
+        string reportId FK "nullable"
+        enum type "WARNING TRUST_PENALTY LISTING_REMOVED RESTRICTION SUSPENSION"
+    }
+
+    APPEAL {
+        string id PK
+        string sanctionId FK "unique"
+        string status "PENDING APPROVED REJECTED"
+    }
+
+    NOTIFICATION {
+        string id PK
+        string userId FK
+        string type
+        boolean isRead
+    }
+
+    AUDIT_LOG {
+        string id PK
+        string actorId FK "nullable"
+        string action
+        string entityType
+    }

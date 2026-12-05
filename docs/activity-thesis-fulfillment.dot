@@ -1,0 +1,38 @@
+digraph e_benTAU_activity_fulfillment {
+  graph [
+    rankdir=TB,
+    splines=polyline,
+    nodesep=0.28,
+    ranksep=0.30,
+    pad=0.14,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="Activity Diagram - Meetup, Delivery and Completion",
+    fontsize=18
+  ];
+  node [fontname="Arial", fontsize=9, penwidth=0.9];
+  edge [fontname="Arial", fontsize=8, color="#555555", arrowsize=0.65, penwidth=0.8];
+
+  node [shape=oval, style="filled", fillcolor="#E2EFDA", color="#375623", fontsize=9];
+  START [label="Start"];
+  END [label="End"];
+
+  node [shape=box, style="rounded,filled", fillcolor="#EEF4FF", color="#4B6B9A", fontsize=9, margin="0.06,0.04"];
+  A1 [label="Buyer and seller meet at safe spot"];
+  A2 [label="Buyer enters 6-digit handover code"];
+  A3 [label="Mark order DELIVERED"];
+  A4 [label="Buyer confirms completion"];
+  A5 [label="Release escrow to seller wallet;\npost SALE and PLATFORM_FEE ledger entries"];
+  A6 [label="Prompt review;\nrecalculate trust scores"];
+  A7 [label="Cancel order and release stock"];
+
+  node [shape=diamond, style="filled", fillcolor="#FFF2CC", color="#BF8F00", fontsize=9, margin="0.05,0.03"];
+  D1 [label="Handover\ncode valid?"];
+
+  START -> A1 -> A2 -> D1;
+  D1 -> A3 [label="Yes"];
+  D1 -> A7 [label="No"];
+  A3 -> A4 -> A5 -> A6 -> END;
+  A7 -> END;
+}

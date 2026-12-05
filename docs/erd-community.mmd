@@ -1,0 +1,178 @@
+erDiagram
+    %% e-benTAU community / services ERD (high level, derived from prisma/schema.prisma)
+
+    USER ||--o{ NEED_THREAD : "posts"
+    CATEGORY ||--o{ NEED_THREAD : "classifies"
+    NEED_THREAD ||--o{ NEED_MEDIA : "has media"
+    NEED_THREAD ||--o{ NEED_COMMENT : "has comments"
+    USER ||--o{ NEED_COMMENT : "writes"
+    NEED_COMMENT ||--o{ NEED_COMMENT : "replies to"
+    NEED_COMMENT ||--o| LISTING : "references"
+
+    USER ||--o| TUTOR_PROFILE : "applies as tutor"
+    TUTOR_PROFILE ||--o{ TUTOR_AVAILABILITY : "has slots"
+    TUTOR_PROFILE ||--o{ TUTORING_SESSION : "teaches"
+    USER ||--o{ TUTORING_SESSION : "learns"
+    TUTORING_SESSION ||--o| SAFE_SPOT : "meets at"
+    USER ||--o{ MATERIAL : "uploads"
+
+    USER ||--o{ EVENT : "organizes"
+    BUSINESS ||--o{ EVENT : "hosts"
+    EVENT ||--o| SAFE_SPOT : "located at"
+    EVENT ||--o{ EVENT_RSVP : "has attendees"
+    USER ||--o{ EVENT_RSVP : "rsvps"
+    USER ||--o{ PROMOTION : "creates"
+
+    CONVERSATION ||--o{ CONVERSATION_MEMBER : "has members"
+    USER ||--o{ CONVERSATION_MEMBER : "joins"
+    CONVERSATION ||--o{ MESSAGE : "contains"
+    USER ||--o{ MESSAGE : "sends"
+    MESSAGE ||--o| LISTING : "references"
+    MESSAGE ||--o| MESSAGE : "replies to"
+    USER ||--o{ BLOCK : "blocks"
+    USER ||--o{ BLOCK : "blocked by"
+    USER ||--o{ NOTIFICATION : "receives"
+    USER ||--o{ AUDIT_LOG : "actor of"
+    USER ||--o{ ASSISTANT_CHAT : "chats with AI"
+
+    USER {
+        string id PK "CUID"
+        string email UK
+        enum role
+        float trustScore
+    }
+    CATEGORY {
+        string id PK
+        string name UK
+        string type "MARKETPLACE SERVICE NEED"
+    }
+    LISTING {
+        string id PK
+        string sellerId FK
+        string title
+        string type "PRODUCT SERVICE"
+    }
+    BUSINESS {
+        string id PK
+        string ownerId FK
+        string slug UK
+    }
+    NEED_THREAD {
+        string id PK
+        string authorId FK
+        string categoryId FK
+        int budgetMinCentavos
+        enum status "OPEN AWARDED CLOSED"
+    }
+    NEED_MEDIA {
+        string id PK
+        string threadId FK
+        string kind "IMAGE VIDEO"
+        string url
+    }
+    NEED_COMMENT {
+        string id PK
+        string threadId FK
+        string authorId FK
+        string parentId FK "nullable"
+        boolean isProposal
+        int priceCentavos
+    }
+    TUTOR_PROFILE {
+        string id PK
+        string userId FK "unique"
+        json subjects
+        int rateCentavos
+        enum status "PENDING APPROVED REJECTED"
+    }
+    TUTOR_AVAILABILITY {
+        string id PK
+        string tutorId FK
+        int weekday "0=Sunday"
+        string startTime
+        string endTime
+    }
+    TUTORING_SESSION {
+        string id PK
+        string tutorId FK
+        string learnerId FK
+        string spotId FK "nullable"
+        enum mode "SAFE_SPOT ONLINE"
+        enum status "REQUESTED CONFIRMED COMPLETED CANCELLED"
+    }
+    MATERIAL {
+        string id PK
+        string ownerId FK
+        string title
+        string subject
+        string fileKey
+    }
+    SAFE_SPOT {
+        string id PK
+        string name
+        float lat
+        float lng
+    }
+    EVENT {
+        string id PK
+        string organizerUserId FK "nullable"
+        string businessId FK "nullable"
+        string spotId FK "nullable"
+        enum type "SELLING_EVENT POPUP_SHOP PRODUCT_LAUNCH CAMPUS_PROMO"
+        datetime startsAt
+    }
+    EVENT_RSVP {
+        string id PK
+        string eventId FK
+        string userId FK
+    }
+    PROMOTION {
+        string id PK
+        string ownerId FK
+        enum type "PRODUCT POSTER VIDEO ANNOUNCEMENT"
+        string targetType "LISTING BUSINESS EVENT"
+        string targetId
+    }
+    CONVERSATION {
+        string id PK
+        string type "DIRECT ORDER"
+        string orderId FK "unique"
+    }
+    CONVERSATION_MEMBER {
+        string id PK
+        string conversationId FK
+        string userId FK
+        datetime lastReadAt
+    }
+    MESSAGE {
+        string id PK
+        string conversationId FK
+        string senderId FK
+        string type "TEXT IMAGE OFFER_CARD ORDER_CARD SYSTEM"
+        string listingId FK "nullable"
+        string orderId FK "nullable"
+        string replyToId FK "nullable"
+        boolean isRead
+    }
+    BLOCK {
+        string id PK
+        string blockerId FK
+        string blockedId FK
+    }
+    NOTIFICATION {
+        string id PK
+        string userId FK
+        string type
+        boolean isRead
+    }
+    AUDIT_LOG {
+        string id PK
+        string actorId FK "nullable"
+        string action
+        string entityType
+    }
+    ASSISTANT_CHAT {
+        string id PK
+        string userId FK
+        json messagesJson
+    }

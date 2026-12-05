@@ -1,0 +1,154 @@
+digraph e_benTAU_usecase_full {
+  graph [
+    rankdir=LR,
+    splines=polyline,
+    nodesep=0.26,
+    ranksep=0.55,
+    pad=0.18,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="e-benTAU UML Use Case Diagram",
+    fontsize=22,
+    compound=true,
+    overlap=false
+  ];
+  node [fontname="Arial", fontsize=9, penwidth=0.9];
+  edge [fontname="Arial", fontsize=8, color="#666666", arrowsize=0.65, penwidth=0.8];
+
+  node [shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C55A11", fontsize=10, margin="0.08,0.05"];
+  GUEST [label="Guest"];
+  PENDING [label="Pending User"];
+  MEMBER [label="Verified Member"];
+  SELLER [label="Seller /\nBusiness Owner"];
+  TUTOR [label="Approved Tutor"];
+  ADMIN [label="Administrator"];
+  MODERATOR [label="Moderator"];
+  PAYMONGO [label="PayMongo\n(external)", fillcolor="#FFF2CC", color="#BF8F00"];
+  AIPROV [label="AI Provider\n(external)", fillcolor="#FFF2CC", color="#BF8F00"];
+  CRON [label="Trust Scheduler\n(cron)", fillcolor="#FFF2CC", color="#BF8F00"];
+
+  subgraph cluster_system {
+    label="e-benTAU System";
+    labelloc="t";
+    fontsize=16;
+    fontname="Arial";
+    color="#4B6B9A";
+    penwidth=1.6;
+    style="rounded";
+    node [shape=ellipse, style="filled", fillcolor="#EEF4FF", color="#4B6B9A", fontsize=9, margin="0.06,0.04"];
+
+    subgraph cluster_identity {
+      label="Identity & Access";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_REGISTER [label="Register & verify account"];
+      UC_PROFILE [label="View profile & trust score"];
+      UC_MOD_ID [label="View school ID photo"];
+    }
+
+    subgraph cluster_market {
+      label="Marketplace";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_BROWSE [label="Browse, favorite & cart items"];
+      UC_LISTING [label="Manage business & listings"];
+      UC_REVIEW_SUB [label="Review submissions (admin)"];
+    }
+
+    subgraph cluster_orders {
+      label="Orders & Payments";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_CHECKOUT [label="Checkout & place order"];
+      UC_PAY [label="Pay via PayMongo\n(seller trust >= 4.5)"];
+      UC_SETTLE [label="Meet, deliver & settle order"];
+      UC_WALLET [label="View wallet ledger"];
+      UC_PAYADMIN [label="Manage payments (admin)"];
+    }
+
+    subgraph cluster_community {
+      label="Needs, Tutoring & Events";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_NEED [label="Post need & proposal"];
+      UC_AWARD [label="Award proposal & create order"];
+      UC_TUTORAPPLY [label="Apply & set tutor availability"];
+      UC_BOOK [label="Book session & share materials"];
+      UC_EVENT [label="RSVP event & submit promotion"];
+    }
+
+    subgraph cluster_interaction {
+      label="Messaging & Trust";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_MESSAGE [label="Message & block users"];
+      UC_REVIEW [label="Review order & update trust"];
+    }
+
+    subgraph cluster_moderation {
+      label="Moderation";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_REPORT [label="Report content / user"];
+      UC_SANCTION [label="Resolve report & issue sanction"];
+      UC_AUDIT [label="View audit log"];
+    }
+
+    subgraph cluster_assistant {
+      label="Assistant";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_ASSISTANT [label="Ask assistant (read-only tools)"];
+    }
+
+    subgraph cluster_admin {
+      label="Administration";
+      fontsize=11;
+      color="#7F9CC4";
+      UC_ADMIN [label="Manage platform (users, events, settings)"];
+    }
+  }
+
+  GUEST -> UC_BROWSE;
+  PENDING -> UC_REGISTER;
+  PENDING -> UC_PROFILE;
+  MEMBER -> UC_BROWSE;
+  MEMBER -> UC_CHECKOUT;
+  MEMBER -> UC_WALLET;
+  MEMBER -> UC_NEED;
+  MEMBER -> UC_BOOK;
+  MEMBER -> UC_EVENT;
+  MEMBER -> UC_MESSAGE;
+  MEMBER -> UC_REVIEW;
+  MEMBER -> UC_REPORT;
+  MEMBER -> UC_ASSISTANT;
+  MEMBER -> UC_PROFILE;
+  SELLER -> UC_LISTING;
+  SELLER -> UC_SETTLE;
+  SELLER -> UC_WALLET;
+  SELLER -> UC_MESSAGE;
+  SELLER -> UC_REVIEW;
+  TUTOR -> UC_TUTORAPPLY;
+  TUTOR -> UC_BOOK;
+  TUTOR -> UC_MESSAGE;
+  ADMIN -> UC_REVIEW_SUB;
+  ADMIN -> UC_PAYADMIN;
+  ADMIN -> UC_SANCTION;
+  ADMIN -> UC_AUDIT;
+  ADMIN -> UC_ADMIN;
+  MODERATOR -> UC_MOD_ID;
+  PAYMONGO -> UC_PAY;
+  AIPROV -> UC_ASSISTANT;
+  CRON -> UC_REVIEW;
+
+  edge [style=dashed, arrowhead=vee, label="<<include>>", color="#8A5A00"];
+  UC_REGISTER -> UC_REVIEW_SUB;
+  UC_CHECKOUT -> UC_PAY;
+  UC_SETTLE -> UC_REVIEW;
+  UC_ASSISTANT -> UC_PROFILE;
+  edge [style=dashed, arrowhead=vee, label="<<extend>>", color="#8A5A00"];
+  UC_AWARD -> UC_CHECKOUT;
+  UC_BOOK -> UC_CHECKOUT;
+  UC_PAY -> UC_PAYADMIN;
+}

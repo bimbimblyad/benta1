@@ -1,0 +1,104 @@
+digraph e_benTAU_community_erd {
+  graph [
+    rankdir=TB,
+    splines=polyline,
+    nodesep=0.28,
+    ranksep=0.42,
+    pad=0.18,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="e-benTAU Community, Tutoring, and Moderation ERD",
+    fontsize=22,
+    newrank=true
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#EEF4FF",
+    color="#4B6B9A",
+    fontname="Arial",
+    fontsize=10,
+    margin="0.10,0.05",
+    penwidth=1.0
+  ];
+  edge [
+    color="#555555",
+    fontname="Arial",
+    fontsize=8.5,
+    arrowsize=0.65,
+    penwidth=0.8,
+    labeldistance=1.5
+  ];
+
+  USER [label="USER\nid (PK)\nemail (UK)\nrole\nstatus\ntrustScore"];
+  BUSINESS [label="BUSINESS\nid (PK)\nownerId (FK)\nslug (UK)"];
+  CATEGORY [label="CATEGORY\nid (PK)\nname (UK)"];
+  NEED_THREAD [label="NEED_THREAD\nid (PK)\nauthorId (FK)\ncategoryId (FK)\nstatus"];
+  NEED_MEDIA [label="NEED_MEDIA\nid (PK)\nthreadId (FK)\nkind"];
+  NEED_COMMENT [label="NEED_COMMENT\nid (PK)\nthreadId (FK)\nauthorId (FK)\nparentId (FK)\nisProposal"];
+  TUTOR_PROFILE [label="TUTOR_PROFILE\nid (PK)\nuserId (FK, UK)\nstatus"];
+  TUTOR_AVAILABILITY [label="TUTOR_AVAILABILITY\nid (PK)\ntutorId (FK)\nweekday"];
+  TUTORING_SESSION [label="TUTORING_SESSION\nid (PK)\ntutorId (FK)\nlearnerId (FK)\nmode\nstatus"];
+  EVENT [label="EVENT\nid (PK)\norganizerUserId (FK)\nbusinessId (FK)\ntype\nstatus"];
+  EVENT_RSVP [label="EVENT_RSVP\nid (PK)\neventId (FK)\nuserId (FK)"];
+  PROMOTION [label="PROMOTION\nid (PK)\nownerId (FK)\ntype\nstatus"];
+  SAFE_SPOT [label="SAFE_SPOT\nid (PK)\nname\nactive"];
+  ORDER [label="ORDER\nid (PK)\nbuyerId (FK)\nsellerId (FK)\nstatus"];
+  CONVERSATION [label="CONVERSATION\nid (PK)\ntype\norderId (FK, UK)"];
+  CONVERSATION_MEMBER [label="CONVERSATION_MEMBER\nid (PK)\nconversationId (FK)\nuserId (FK)"];
+  MESSAGE [label="MESSAGE\nid (PK)\nconversationId (FK)\nsenderId (FK)\ntype"];
+  REPORT [label="REPORT\nid (PK)\nreporterId (FK)\ntargetType\nstatus"];
+  SANCTION [label="SANCTION\nid (PK)\nuserId (FK)\nreportId (FK)\ntype"];
+  APPEAL [label="APPEAL\nid (PK)\nsanctionId (FK, UK)\nstatus"];
+  NOTIFICATION [label="NOTIFICATION\nid (PK)\nuserId (FK)\ntype"];
+
+  USER -> NEED_THREAD [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="posts"];
+  USER -> NEED_COMMENT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="writes"];
+  USER -> TUTOR_PROFILE [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="has"];
+  USER -> TUTORING_SESSION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="learns"];
+  USER -> EVENT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="organizes"];
+  USER -> EVENT_RSVP [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="rsvps"];
+  USER -> PROMOTION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="creates"];
+  USER -> CONVERSATION_MEMBER [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="joins"];
+  USER -> MESSAGE [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="sends"];
+  USER -> REPORT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="files"];
+  USER -> SANCTION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="receives"];
+  USER -> APPEAL [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="files"];
+  USER -> NOTIFICATION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="receives"];
+  USER -> ORDER [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="buys"];
+  USER -> ORDER [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="sells"];
+
+  BUSINESS -> EVENT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="organizes"];
+  CATEGORY -> NEED_THREAD [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="classifies"];
+  NEED_THREAD -> NEED_MEDIA [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="has"];
+  NEED_THREAD -> NEED_COMMENT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="contains"];
+  NEED_COMMENT -> NEED_COMMENT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="replies_to"];
+  TUTOR_PROFILE -> TUTOR_AVAILABILITY [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="sets"];
+  TUTOR_PROFILE -> TUTORING_SESSION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="conducts"];
+  SAFE_SPOT -> TUTORING_SESSION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="hosts"];
+  EVENT -> EVENT_RSVP [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="has"];
+  SAFE_SPOT -> EVENT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="hosts"];
+  ORDER -> CONVERSATION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="has"];
+  CONVERSATION -> CONVERSATION_MEMBER [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="1..*", label="includes"];
+  CONVERSATION -> MESSAGE [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="contains"];
+  REPORT -> SANCTION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="results_in"];
+  SANCTION -> APPEAL [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="appealed_by"];
+
+  { rank=sink; LEGEND [shape=plaintext, fontname="Arial", fontsize=9, label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="5" CELLPADDING="2">
+      <TR>
+        <TD ALIGN="LEFT"><B>PK</B> primary key</TD>
+        <TD ALIGN="LEFT"><B>FK</B> foreign key</TD>
+        <TD ALIGN="LEFT"><B>UK</B> unique key</TD>
+        <TD ALIGN="LEFT"><B>1</B> exactly one</TD>
+        <TD ALIGN="LEFT"><B>0..1</B> zero or one</TD>
+        <TD ALIGN="LEFT"><B>0..*</B> zero or more</TD>
+        <TD ALIGN="LEFT"><B>1..*</B> one or more</TD>
+      </TR>
+      <TR>
+        <TD COLSPAN="7" ALIGN="LEFT">Crow's foot marks the many end; a bar marks the one end.</TD>
+      </TR>
+    </TABLE>
+  >]; }
+}

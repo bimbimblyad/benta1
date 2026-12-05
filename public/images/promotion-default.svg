@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="e-benTAU promotion">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#052e16"/>
+      <stop offset="0.55" stop-color="#15803d"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="105" cy="90" r="220" fill="#ffffff" opacity="0.06"/>
+  <circle cx="1135" cy="620" r="260" fill="#052e16" opacity="0.22"/>
+  <rect x="80" y="80" width="1040" height="515" rx="40" fill="url(#card)" stroke="#ffffff" stroke-opacity="0.28"/>
+  <g transform="translate(150 190)">
+    <path d="M0 120 L0 70 Q0 52 18 52 L150 12 Q176 4 176 32 L176 212 Q176 240 150 232 L18 192 Q0 187 0 170 Z" fill="#ffffff" opacity="0.95"/>
+    <path d="M176 78 L226 50 Q246 39 246 62 L246 182 Q246 205 226 194 L176 166 Z" fill="#bbf7d0"/>
+    <rect x="26" y="212" width="62" height="96" rx="16" fill="#dcfce7"/>
+    <path d="M254 74 Q306 122 254 170" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity="0.8"/>
+    <path d="M286 46 Q358 122 286 198" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.55"/>
+  </g>
+  <g fill="#ffffff" font-family="Segoe UI, Arial, sans-serif">
+    <text x="500" y="290" font-size="28" font-weight="600" letter-spacing="6" opacity="0.82">E-BENTAU</text>
+    <text x="500" y="372" font-size="64" font-weight="800">Business Promotion</text>
+    <text x="500" y="432" font-size="26" opacity="0.82">Support TAU student businesses and campus sellers.</text>
+  </g>
+</svg>

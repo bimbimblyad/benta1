@@ -1,0 +1,99 @@
+digraph e_benTAU_core_erd {
+  graph [
+    rankdir=TB,
+    splines=polyline,
+    nodesep=0.30,
+    ranksep=0.46,
+    pad=0.18,
+    bgcolor="white",
+    fontname="Arial",
+    labelloc="t",
+    label="e-benTAU Core Marketplace and Payment ERD",
+    fontsize=22,
+    newrank=true
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#EEF4FF",
+    color="#4B6B9A",
+    fontname="Arial",
+    fontsize=10,
+    margin="0.10,0.05",
+    penwidth=1.0
+  ];
+  edge [
+    color="#555555",
+    fontname="Arial",
+    fontsize=8.5,
+    arrowsize=0.65,
+    penwidth=0.8,
+    labeldistance=1.5
+  ];
+
+  USER [label="USER\nid (PK)\nemail (UK)\nrole\nstatus\ntrustScore"];
+  SELLER_PROFILE [label="SELLER_PROFILE\nid (PK)\nuserId (FK, UK)\npayoutMethod"];
+  BUSINESS [label="BUSINESS\nid (PK)\nownerId (FK)\nslug (UK)"];
+  CATEGORY [label="CATEGORY\nid (PK)\nname (UK)"];
+  LISTING [label="LISTING\nid (PK)\nsellerId (FK)\ncategoryId (FK)\ntitle\npriceCentavos\nstatus"];
+  LISTING_MEDIA [label="LISTING_MEDIA\nid (PK)\nlistingId (FK)\nkind\nurl"];
+  ORDER [label="ORDER\nid (PK)\nbuyerId (FK)\nsellerId (FK)\nstatus\ntotalCentavos\nmeetupCodeHash"];
+  ORDER_ITEM [label="ORDER_ITEM\nid (PK)\norderId (FK)\nlistingId (FK)\ntitleSnapshot\nqty"];
+  PAYMENT [label="PAYMENT\nid (PK)\norderId (FK)\nprovider\nstatus\namountCentavos"];
+  REFUND [label="REFUND\nid (PK)\npaymentId (FK)\namountCentavos"];
+  DISPUTE [label="DISPUTE\nid (PK)\norderId (FK, UK)\nstatus"];
+  WALLET [label="WALLET\nid (PK)\nuserId (FK, UK)\nbalanceCentavos"];
+  LEDGER_ENTRY [label="LEDGER_ENTRY\nid (PK)\nwalletId (FK)\norderId (FK)\ntype\namountCentavos"];
+  REVIEW [label="REVIEW\nid (PK)\norderId (FK, UK)\nreviewerId (FK)\nrevieweeId (FK)\nrating"];
+  SAFE_SPOT [label="SAFE_SPOT\nid (PK)\nname\nlat\nlng"];
+  REPORT [label="REPORT\nid (PK)\nreporterId (FK)\ntargetType\nstatus"];
+  SANCTION [label="SANCTION\nid (PK)\nuserId (FK)\nreportId (FK)\ntype"];
+  APPEAL [label="APPEAL\nid (PK)\nsanctionId (FK, UK)\nstatus"];
+  NOTIFICATION [label="NOTIFICATION\nid (PK)\nuserId (FK)\ntype\nisRead"];
+
+  USER -> SELLER_PROFILE [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="has"];
+  USER -> BUSINESS [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="owns"];
+  USER -> LISTING [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="sells"];
+  USER -> ORDER [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="buys"];
+  USER -> ORDER [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="sells"];
+  USER -> WALLET [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="owns"];
+  USER -> REVIEW [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="writes"];
+  USER -> REVIEW [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="receives"];
+  USER -> REPORT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="files"];
+  USER -> SANCTION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="receives"];
+  USER -> APPEAL [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="files"];
+  USER -> NOTIFICATION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="receives"];
+
+  BUSINESS -> LISTING [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="lists"];
+  CATEGORY -> LISTING [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="classifies"];
+  LISTING -> LISTING_MEDIA [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="has"];
+  LISTING -> ORDER_ITEM [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="ordered_as"];
+
+  ORDER -> ORDER_ITEM [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="1..*", label="contains"];
+  ORDER -> PAYMENT [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="paid_by"];
+  ORDER -> DISPUTE [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="may_have"];
+  ORDER -> REVIEW [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="reviewed_by"];
+  ORDER -> LEDGER_ENTRY [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="posts"];
+  SAFE_SPOT -> ORDER [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="hosts meetup for"];
+  PAYMENT -> REFUND [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="refunded_by"];
+  WALLET -> LEDGER_ENTRY [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="tracks"];
+  REPORT -> SANCTION [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..*", label="results_in"];
+  SANCTION -> APPEAL [dir=both, arrowtail=tee, arrowhead=crow, taillabel="1", headlabel="0..1", label="appealed_by"];
+
+  { rank=sink; LEGEND [shape=plaintext, fontname="Arial", fontsize=9, label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="5" CELLPADDING="2">
+      <TR>
+        <TD ALIGN="LEFT"><B>PK</B> primary key</TD>
+        <TD ALIGN="LEFT"><B>FK</B> foreign key</TD>
+        <TD ALIGN="LEFT"><B>UK</B> unique key</TD>
+        <TD ALIGN="LEFT"><B>1</B> exactly one</TD>
+        <TD ALIGN="LEFT"><B>0..1</B> zero or one</TD>
+        <TD ALIGN="LEFT"><B>0..*</B> zero or more</TD>
+        <TD ALIGN="LEFT"><B>1..*</B> one or more</TD>
+      </TR>
+      <TR>
+        <TD COLSPAN="7" ALIGN="LEFT">Crow's foot marks the many end; a bar marks the one end.</TD>
+      </TR>
+    </TABLE>
+  >]; }
+}

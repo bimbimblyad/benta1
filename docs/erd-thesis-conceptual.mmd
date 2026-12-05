@@ -1,0 +1,37 @@
+erDiagram
+    %% e-benTAU conceptual ERD: entity names and relationships only.
+    %% Use the detailed ERDs for key attributes.
+
+    USER ||--o| SELLER_PROFILE : has
+    USER ||--o{ BUSINESS : owns
+    USER ||--o{ LISTING : sells
+    USER ||--o{ ORDER : buys
+    USER ||--o{ ORDER : sells
+    USER ||--o| WALLET : owns
+    USER ||--o{ REVIEW : writes
+    USER ||--o{ REVIEW : receives
+    USER ||--o{ NEED_THREAD : posts
+    USER ||--o| TUTOR_PROFILE : has
+    USER ||--o{ TUTORING_SESSION : learns
+    USER ||--o{ EVENT : organizes
+    USER ||--o{ CONVERSATION_MEMBER : joins
+    USER ||--o{ MESSAGE : sends
+    USER ||--o{ REPORT : files
+    USER ||--o{ SANCTION : receives
+    USER ||--o{ APPEAL : files
+    USER ||--o{ NOTIFICATION : receives
+
+    BUSINESS ||--o{ LISTING : lists
+    LISTING ||--o{ ORDER_ITEM : ordered_as
+    ORDER ||--|{ ORDER_ITEM : contains
+    ORDER ||--o{ PAYMENT : paid_by
+    ORDER ||--o{ LEDGER_ENTRY : posts
+    ORDER ||--o| REVIEW : reviewed_by
+    SAFE_SPOT ||--o{ ORDER : hosts
+    ORDER ||--o| CONVERSATION : has
+    WALLET ||--o{ LEDGER_ENTRY : tracks
+    TUTOR_PROFILE ||--o{ TUTORING_SESSION : conducts
+    CONVERSATION ||--|{ CONVERSATION_MEMBER : includes
+    CONVERSATION ||--o{ MESSAGE : contains
+    REPORT ||--o{ SANCTION : results_in
+    SANCTION ||--o| APPEAL : appealed_by
