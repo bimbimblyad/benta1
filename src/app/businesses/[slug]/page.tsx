@@ -242,3 +242,6 @@ export default async function BusinessProfilePage({
     </div>
   );
 }
+
+// Render on request: this page reads live data from the database.
+export const dynamic = 'force-dynamic';

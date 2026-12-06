@@ -283,3 +283,6 @@ export default async function AdminUserDetailPage({
     </div>
   );
 }
+
+// Render on request: this page reads live data from the database.
+export const dynamic = 'force-dynamic';

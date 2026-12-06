@@ -288,3 +288,6 @@ export default async function NeedsBoardPage({
     </div>
   );
 }
+
+// Render on request: this page reads live data from the database.
+export const dynamic = 'force-dynamic';

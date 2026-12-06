@@ -303,3 +303,6 @@ const STATUS_COLORS = {
   REFUND_PENDING: 'bg-orange-100 text-orange-800',
   REFUNDED: 'bg-gray-100 text-gray-700',
 };
+
+// Render on request: this page reads live data from the database.
+export const dynamic = 'force-dynamic';

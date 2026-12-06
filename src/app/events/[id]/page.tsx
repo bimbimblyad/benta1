@@ -300,3 +300,6 @@ async function RelatedEvents({ currentEventId }: { currentEventId: string }) {
     </div>
   );
 }
+
+// Render on request: this page reads live data from the database.
+export const dynamic = 'force-dynamic';
